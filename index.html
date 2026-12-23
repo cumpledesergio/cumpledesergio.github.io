@@ -189,10 +189,13 @@ form{width:100%;text-align:left;display:grid;gap:8px}
 form>label,.ask{font-weight:500;margin-top:6px}
 form .btn{margin-top:10px}
 
-/* 11 resumen */
-.oro{margin-top:-6px;font:italic 500 23px/1.2 var(--disp);color:var(--gold2)}
+/* 11 resumen: compacto, para que el botón de enviar se vea también en pantallas chicas */
+#s-end h2{font-size:clamp(27px,min(9cqw,5.4cqh),42px)}
+#s-end .in{gap:clamp(8px,2cqh,18px)}
+#sum b{white-space:nowrap}
+.oro{margin-top:-4px;font:italic 500 22px/1.2 var(--disp);text-wrap:balance;color:var(--gold2)}
 #sum{list-style:none;margin:0;padding:0;width:100%;border-top:1px solid rgba(201,156,77,.5)}
-#sum button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid rgba(201,156,77,.5);background:none;text-align:left;font-size:17px;line-height:1.2}
+#sum button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:clamp(38px,6.6cqh,46px);padding:4px 2px;border:0;border-bottom:1px solid rgba(201,156,77,.5);background:none;text-align:left;font-size:17px;line-height:1.2}
 #sum b{font-weight:600;color:var(--gold2);text-align:right}
 #sum .no b{color:#ff9db4}
 .wa{background:#11783a;color:#fff}
@@ -294,8 +297,8 @@ form .btn{margin-top:10px}
   <section class="s wine long" id="s-end" data-n="Resumen">
     <div class="in">
       <h2 id="end-t">Te esperamos</h2>
-      <p class="oro" id="end-oro" hidden>Punto de oro: ¡no faltes!</p>
-      <p class="sub" id="end-sub">Sábado 16 de enero, 21:30 hs, Quinta La Casona. Tocá lo que quieras cambiar.</p>
+      <p class="oro" id="end-oro" hidden></p>
+      <p class="sub" id="end-sub">Sábado 16 de enero, 21:30 hs.<br>Tocá lo que quieras cambiar.</p>
       <p class="ok" id="ok" role="status" hidden></p>
       <ul id="sum"></ul>
       <button class="btn" type="button" id="send">Enviar mi respuesta</button>
@@ -645,7 +648,7 @@ function summary() {
   const name = $("name").value.trim(), asist = answer("asist"), no = asist === "No puedo", sel = jury.filter(j => !no && $(j.id).checked), miss = missing();
   const rows = [
     ["¿Venís?", asist || "Sin responder", "form"],
-    ...no ? [] : acts.map(a => [a.name, label(answer(a.id)), a.id]),
+    ...no ? [] : acts.map(a => [a.name.split(" · ")[0], label(answer(a.id)), a.id]),
     ...no ? [] : [["Jurado", sel.map(j => j.n.replace(/Jurado de (la )?/, "")).join(", ").replace(/^./, c => c.toUpperCase()) || "No", "jury"]]
   ];
   $("sum").innerHTML = rows.map(([a, b, id], i) => `<li class="${i === 0 && !asist ? "no" : ""}"><button type="button" data-id="${id}"><span>${a}</span><b>${b}</b></button></li>`).join("");
@@ -655,7 +658,9 @@ function summary() {
   $("fix").hidden = !miss;
   $("send").hidden = !!miss || !PLANILLA || saved;
   $("send").textContent = store.sent ? "Enviar los cambios" : "Enviar mi respuesta";
-  $("end-oro").hidden = asist !== "Sí, voy";
+  // Guiños de pádel según la asistencia
+  $("end-oro").textContent = {"Sí, voy": "Punto de oro: ¡no faltes!", "Todavía no sé": "La pelota sigue en juego", "No puedo": "Te guardamos la revancha"}[asist] || "";
+  $("end-oro").hidden = !asist;
   $("go").hidden = !!miss || (!!PLANILLA && !failed);
   $("other").hidden = !saved;
   $("ok").hidden = !saved && !failed;
