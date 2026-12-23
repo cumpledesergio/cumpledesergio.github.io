@@ -4,14 +4,14 @@ PRODID:-//Cumple de Sergio//ES
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:cumple-sergio-2027@mauriavila.github.io
+UID:cumple-sergio-2027@cumpledesergio.github.io
 DTSTAMP:20261223T190000Z
 DTSTART:20270117T003000Z
 DTEND:20270117T080000Z
 SUMMARY:Cumple de Sergio
 LOCATION:Quinta La Casona\, Celso Barrios 3490
 DESCRIPTION:Noche de gala\, 21:30 hs.\nMapa: https://maps.app.goo.gl/b3ffZq
- 2k1vSRZCQo7\nInvitación: https://mauriavila.github.io/cumple-sergio/
+ 2k1vSRZCQo7\nInvitación: https://cumpledesergio.github.io/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Mañana es el cumple de Sergio
