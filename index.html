@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cumple de Sergio · 16.01</title>
-<meta name="description" content="Sábado 16 de enero, 21:30 hs, Quinta La Casona. Abrí tu invitación y confirmá si venís.">
+<meta name="description" content="Abrí tu invitación con la contraseña y confirmá si venís.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1024">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Se viene el cumple de Sergio">
-<meta property="og:description" content="Sábado 16 de enero, 21:30 hs. Abrí tu invitación y confirmá si venís.">
+<meta property="og:description" content="Abrí tu invitación con la contraseña y confirmá si venís.">
 <meta property="og:url" content="https://cumpledesergio.github.io/">
 <meta property="og:image" content="https://cumpledesergio.github.io/vista-previa.jpg">
 <meta property="og:image:width" content="1200">
@@ -61,7 +61,17 @@ h1:focus-visible,h2:focus-visible{outline:0}
 .open .flap{transform:rotateX(180deg);z-index:1}
 .open .letter{transform:translateY(-46%)}
 .open .seal{opacity:0;transform:scale(1.3);animation:none}
-.open>p,.open>small{opacity:0}
+.open>p,.open>small,.open>form{opacity:0}
+#gate{display:none;width:min(86vw,360px);transition:opacity .3s}
+.locked #gate{display:block}.locked .tap{display:none}.locked #cover{gap:24px}
+#gate label{display:block;margin-bottom:10px;color:var(--gold2)}
+#gate div{display:flex;gap:8px}
+#gate input{flex:1;text-align:center;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+#gate .btn{width:auto;margin:0;padding:14px 22px}
+.env .letter{visibility:hidden}.open .letter{visibility:visible}
+#gate p{min-height:48px;margin:10px 0 0;font:400 17px/1.4 var(--text);color:#ffb3c4}
+.no .env{animation:nope .4s}
+@keyframes nope{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 </style>
 <div id="cover">
   <p>Tenés una invitación</p>
@@ -72,11 +82,23 @@ h1:focus-visible,h2:focus-visible{outline:0}
     <svg class="flap" viewBox="0 0 300 124" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H300L162 116q-12 9-24 0z" fill="#7a2044"/><path d="M12 5H288L159 110q-9 7-18 0z" fill="none" stroke="#c99c4d" stroke-width="1"/></svg>
     <span class="seal" id="seal">S</span>
   </button>
-  <small>Tocá el sello para abrirla</small>
+  <small class="tap">Tocá el sello para abrirla</small>
+  <form id="gate" novalidate>
+    <label for="clave">Escribí la contraseña para abrirla</label>
+    <div><input type="text" id="clave" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="30"><button class="btn" type="submit">Abrir</button></div>
+    <p id="gate-e" role="alert"></p>
+  </form>
 </div>
 <script>
-// El sobre aparece una vez por visita.
-try { if (!location.hash && !sessionStorage.getItem("sobre")) document.documentElement.classList.add("sealed"); } catch { document.documentElement.classList.add("sealed"); }
+// Huella de la contraseña (SHA-256). Para cambiarla hay que cambiar también la de la planilla.
+const CLAVE_OK = "c5b248956df19fd1cc7517df67500338b4bfc036ba1124d0d4e7d6b34bbc7420";
+// El sobre aparece una vez por visita, y siempre que falte la contraseña en este teléfono.
+{
+  const root = document.documentElement.classList;
+  let ok = false, visto = false;
+  try { ok = localStorage.getItem("cumple-ok") === CLAVE_OK; visto = !!sessionStorage.getItem("sobre"); } catch {}
+  if (!ok) root.add("sealed", "locked"); else if (!visto) root.add("sealed");
+}
 </script>
 
 <style>
@@ -483,16 +505,39 @@ function fall(now) {
 
 // Sobre de entrada
 const root = document.documentElement, cover = $("cover"), rest = [$("stage")];
+let clave = "";
+try { clave = localStorage.getItem("cumple-clave") || ""; } catch {}
 if (root.classList.contains("sealed")) {
   rest.forEach(e => e.inert = true);
-  $("open").addEventListener("click", () => {
+  let abierto = false;
+  const abrir = () => {
+    if (abierto) return;
+    abierto = true;
     try { sessionStorage.setItem("sobre", "1"); } catch {}
     cover.classList.add("open");
-    const done = () => { root.classList.remove("sealed"); rest.forEach(e => e.inert = false); };
+    const done = () => { root.classList.remove("sealed", "locked"); rest.forEach(e => e.inert = false); };
     if (calm) return done();
     setTimeout(() => { cover.classList.add("gone"); burst(innerWidth / 2, innerHeight * .42, 150); }, 1450);
     setTimeout(done, 2150);
-  }, {once: true});
+  };
+  $("open").addEventListener("click", () => root.classList.contains("locked") ? $("clave").focus() : abrir());
+  $("gate").addEventListener("submit", async e => {
+    e.preventDefault();
+    // Vale en mayúscula o minúscula, con o sin acento y con espacios de más.
+    const v = $("clave").value.normalize("NFD").replace(/[^a-z0-9]/gi, "").toUpperCase();
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cumple-de-sergio:" + v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (h !== CLAVE_OK) {
+      $("gate-e").textContent = v ? "Esa no es. Fijate en el mensaje donde te mandaron la invitación." : "Escribí la contraseña que te pasaron.";
+      cover.classList.remove("no"); void cover.offsetWidth; cover.classList.add("no");
+      $("clave").select();
+      return;
+    }
+    clave = v;
+    try { localStorage.setItem("cumple-ok", h); localStorage.setItem("cumple-clave", v); } catch {}
+    $("gate-e").textContent = "";
+    $("clave").blur();
+    abrir();
+  });
 }
 
 // Calendario: en iPhone, iPad y Mac abre el archivo .ics; en el resto, Google Calendar.
@@ -636,7 +681,7 @@ $("send").addEventListener("click", async () => {
   btn.disabled = true; btn.textContent = "Enviando…";
   try {
     // Sin encabezados propios: Apps Script no acepta la consulta previa de CORS.
-    const res = await (await fetch(PLANILLA, {method: "POST", body, signal: stop.signal})).json();
+    const res = await (await fetch(PLANILLA, {method: "POST", body: JSON.stringify({...JSON.parse(body), clave}), signal: stop.signal})).json();
     if (!res.ok) throw new Error(res.error);
     store.sent = body; failed = false; save();
     if (answer("asist") === "Sí, voy") burst(innerWidth / 2, innerHeight * .4, 150);
