@@ -345,7 +345,7 @@ const opts = [["si","Me prendo"],["tal","Tal vez"],["no","Paso"]];
 const jury = [
   {id:"jdance", n:"Jurado de baile", contra:"baile", d:"Puntúa ritmo, creatividad y actitud."},
   {id:"jmusic", n:"Jurado de canto", contra:"canto", d:"Puntúa voz, show y conexión con el público."},
-  {id:"jvip", n:"Jurado de la fiesta", d:"Mira toda la noche y elige los premios especiales."}
+  {id:"jvip", n:"Jurado de la fiesta", contra:"desafios", d:"Mira toda la noche y elige los premios especiales."}
 ];
 const answer = id => (document.querySelector(`input[name=${id}]:checked`) || {}).value;
 const label = v => (opts.find(o => o[0] === v) || [, "Sin responder"])[1];
@@ -386,7 +386,7 @@ function syncJury() {
     if (clash) box.checked = false;
     $(j.id + "-w").hidden = !box.checked;
     $(j.id + "-n").hidden = !clash;
-    $(j.id + "-n").textContent = `Ya te anotaste para concursar en ${j.contra}.`;
+    $(j.id + "-n").textContent = `${j.contra === "desafios" ? "Ya te anotaste en los desafíos, y este jurado los valida" : "Ya te anotaste para concursar en " + j.contra}.`;
   });
 }
 
@@ -558,10 +558,12 @@ const fill = form => fields.forEach(e => { const v = form[e.id]; if (/radio|chec
 if (store.form) fill(store.form);
 
 function payload() {
+  // Si no puede venir, no se mandan actividades ni jurados.
+  const no = answer("asist") === "No puedo";
   return {
     id: store.id, nombre: $("name").value.trim(), viene: answer("asist"),
-    actividades: Object.fromEntries(acts.map(a => [a.id, label(answer(a.id))])),
-    jurado: Object.fromEntries(jury.filter(j => $(j.id).checked).map(j => [j.id, $(j.id + "-t").value.trim()])),
+    actividades: Object.fromEntries((no ? [] : acts).map(a => [a.id, label(answer(a.id))])),
+    jurado: Object.fromEntries(jury.filter(j => !no && $(j.id).checked).map(j => [j.id, $(j.id + "-t").value.trim()])),
     comentario: $("obs").value.trim()
   };
 }
@@ -589,15 +591,16 @@ $("other").addEventListener("click", () => {
 function missing() {
   if (!$("name").value.trim()) return ["Falta tu nombre", where("form"), "name"];
   if (!answer("asist")) return ["Falta decir si venís", where("form"), "asist-si"];
+  if (answer("asist") === "No puedo") return;
   const j = jury.find(j => $(j.id).checked && !$(j.id + "-t").value.trim());
   if (j) return ["Contanos por qué serías buen jurado", where("jury"), j.id + "-t"];
 }
 function summary() {
-  const name = $("name").value.trim(), asist = answer("asist"), sel = jury.filter(j => $(j.id).checked), miss = missing();
+  const name = $("name").value.trim(), asist = answer("asist"), no = asist === "No puedo", sel = jury.filter(j => !no && $(j.id).checked), miss = missing();
   const rows = [
     ["¿Venís?", asist || "Sin responder", "form"],
-    ...acts.map(a => [a.name, label(answer(a.id)), a.id]),
-    ["Jurado", sel.map(j => j.n.replace(/Jurado de (la )?/, "")).join(", ").replace(/^./, c => c.toUpperCase()) || "No", "jury"]
+    ...no ? [] : acts.map(a => [a.name, label(answer(a.id)), a.id]),
+    ...no ? [] : [["Jurado", sel.map(j => j.n.replace(/Jurado de (la )?/, "")).join(", ").replace(/^./, c => c.toUpperCase()) || "No", "jury"]]
   ];
   $("sum").innerHTML = rows.map(([a, b, id], i) => `<li class="${i === 0 && !asist ? "no" : ""}"><button type="button" data-id="${id}"><span>${a}</span><b>${b}</b></button></li>`).join("");
   $("end-t").textContent = asist === "No puedo" ? "Gracias por avisarnos" : name ? `Te esperamos, ${name.split(/\s+/)[0]}` : "Te esperamos";
@@ -618,8 +621,8 @@ function summary() {
   $("go").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent([
     "Cumple de Sergio · Respuesta de " + name, "",
     "• ¿Viene?: " + asist,
-    ...acts.map(a => "• " + a.name + ": " + label(answer(a.id))),
-    "• Jurado: " + (js.length ? "\n   - " + js.join("\n   - ") : "No"),
+    ...no ? [] : acts.filter(a => answer(a.id)).map(a => "• " + a.name + ": " + label(answer(a.id))),
+    ...js.length ? ["• Jurado:\n   - " + js.join("\n   - ")] : [],
     obs ? "\nComentario: " + obs : ""
   ].join("\n").trim());
 }
