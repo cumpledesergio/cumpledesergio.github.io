@@ -344,20 +344,20 @@ const acts = [
 const brindis = {id:"brindis", k:"#4d1128"};
 const cierres = { // por actividades con "Me prendo"
   "": ["¡Te toca alentar!", "No te anotaste en nada, así que contamos con vos para ser la mejor hinchada de la noche: a brindar, bailar y hacer barra a los demás."],
-  "baile": ["¡A sacarle brillo a la pista!", "Te anotaste en el concurso de baile: andá eligiendo pareja y practicando los pasos. Y después, ¡a brindar por Sergio!"],
-  "canto": ["¡Andá afinando la voz!", "Te anotaste en el concurso de canto: elegí bien tu tema, que el micrófono te espera. Y después, ¡a brindar por Sergio!"],
-  "desafios": ["¡Desafíos aceptados!", "Te espera una tarjeta con 5 desafíos y un compañero para las fotos. Y después, ¡a brindar por Sergio!"],
-  "baile,canto": ["¡Pista y micrófono!", "Te anotaste en baile y en canto: guardá aire para las dos cosas. Y después, ¡a brindar por Sergio!"],
-  "baile,desafios": ["¡A bailar y a cumplir!", "Te anotaste en baile y en los desafíos: elegí pareja y prepará la cámara. Y después, ¡a brindar por Sergio!"],
-  "canto,desafios": ["¡A cantar y a cumplir!", "Te anotaste en canto y en los desafíos: elegí tu tema y prepará la cámara. Y después, ¡a brindar por Sergio!"],
-  "baile,canto,desafios": ["¡Te anotaste en todo!", "Baile, canto y desafíos: vas a ser el alma de la fiesta. ¡Guardá energía para brindar por Sergio!"]
+  "baile": ["¡A sacarle brillo a la pista!", "Te anotaste en el concurso de baile: andá eligiendo pareja y practicando los pasos."],
+  "canto": ["¡Andá afinando la voz!", "Te anotaste en el concurso de canto: elegí bien tu tema, que el micrófono te espera."],
+  "desafios": ["¡Desafíos aceptados!", "Te espera una tarjeta con 5 desafíos y un compañero para las fotos."],
+  "baile,canto": ["¡Pista y micrófono!", "Te anotaste en baile y en canto: guardá aire para las dos cosas."],
+  "baile,desafios": ["¡A bailar y a cumplir!", "Te anotaste en baile y en los desafíos: elegí pareja y prepará la cámara."],
+  "canto,desafios": ["¡A cantar y a cumplir!", "Te anotaste en canto y en los desafíos: elegí tu tema y prepará la cámara."],
+  "baile,canto,desafios": ["¡Te anotaste en todo!", "Baile, canto y desafíos: vas a ser el alma de la fiesta."]
 };
 const corto = {baile:"el baile", canto:"el canto", desafios:"los desafíos"};
 const lista = ids => ids.map(i => corto[i]).join(", ").replace(/, ([^,]*)$/, " y $1");
 function cierre() {
   const si = acts.map(a => a.id).filter(i => answer(i) === "si"), tal = acts.map(a => a.id).filter(i => answer(i) === "tal");
   let [t, d] = cierres[si.join()];
-  if (!si.length && tal.length) [t, d] = ["¡Dale, animate!", `Pusiste "Tal vez" en ${lista(tal)}: ojalá te sumes. Igual, te esperamos para bailar, comer y ¡brindar por Sergio!`];
+  if (!si.length && tal.length) [t, d] = ["¡Dale, animate!", `Pusiste "Tal vez" en ${lista(tal)}: ¡ojalá te sumes!`];
   // Dibujo: la torta con lo que eligió arriba.
   const ids = si.length ? si : tal, torta = art.brindis.split("<!--brillos-->")[0];
   const pos = [[], [[27, -4, .56]], [[4, 0, .5], [56, 0, .5]], [[-2, 8, .4], [36, -4, .4], [74, 8, .4]]][ids.length];
