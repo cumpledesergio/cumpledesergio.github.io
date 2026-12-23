@@ -436,31 +436,46 @@ document.querySelectorAll(".dust").forEach(d => d.innerHTML = Array.from({length
 
 // Papelitos dorados
 const fx = $("fx"), cx = fx.getContext("2d");
-let bits = [], running = false;
-function burst(x, y, n = 110) {
+let bits = [], running = false, before = 0;
+const rnd = (a, b) => a + Math.random() * (b - a);
+// Explosión desde un punto, lluvia desde arriba y algunas pelotitas de pádel que pican abajo.
+function burst(x, y, n = 130) {
   if (calm) return;
-  const r = Math.min(devicePixelRatio || 1, 2);
-  fx.width = innerWidth * r; fx.height = innerHeight * r;
+  const r = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  fx.width = W * r; fx.height = H * r;
   cx.setTransform(r, 0, 0, r, 0, 0);
-  const tones = ["#f8e6b4", "#d3a550", "#fff3cd", "#b98635", "#a52c55"];
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 10;
-    bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: 4 + Math.random() * 6, h: 7 + Math.random() * 8, a, s: .05 + Math.random() * .2, c: tones[i % 5], ball: i % 40 === 7, l: 130 + Math.random() * 60});
-  }
-  if (!running) { running = true; requestAnimationFrame(fall); }
+  const tones = ["#f8e6b4", "#e0b04f", "#fff3cd", "#c9953c", "#d8447a"];
+  const paper = i => ({w: rnd(6, 11), h: rnd(10, 17), a: rnd(0, 6.3), s: rnd(-.14, .14), f: rnd(0, 6.3), c: tones[i % 5], l: rnd(260, 340)});
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.3), v = rnd(4, 17); bits.push({...paper(i), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 7}); }
+  for (let i = 0; i < n * .6; i++) bits.push({...paper(i), x: rnd(0, W), y: rnd(-H * .9, -20), vx: 0, vy: 3});
+  for (let i = 0; i < 9; i++) bits.push({ball: rnd(10, 13), x, y, vx: rnd(-6, 6), vy: rnd(-13, -5), a: 0, s: rnd(-.15, .15), l: rnd(300, 370)});
+  if (!running) { running = true; before = performance.now(); requestAnimationFrame(fall); }
 }
-function fall() {
-  cx.clearRect(0, 0, innerWidth, innerHeight);
-  bits = bits.filter(b => b.l-- > 0 && b.y < innerHeight + 20);
+function fall(now) {
+  // Por tiempo y no por cuadro: se ve igual en pantallas de 60 y de 120 Hz.
+  const W = innerWidth, H = innerHeight, k = Math.min(3, Math.max(.1, (now - before) / 16.7)); before = now;
+  cx.clearRect(0, 0, W, H);
+  bits = bits.filter(b => (b.l -= k) > 0 && b.y < H + 30);
   for (const b of bits) {
-    b.vx *= .97; b.vy = b.vy * .97 + .17; b.x += b.vx; b.y += b.vy; b.a += b.s;
-    if (b.ball) { // otro guiño: cada tanto cae una pelotita de pádel
-      cx.save(); cx.globalAlpha = Math.min(1, b.l / 40); cx.translate(b.x, b.y); cx.rotate(b.a);
-      cx.fillStyle = "#d9e25a"; cx.beginPath(); cx.arc(0, 0, 6.5, 0, 7); cx.fill();
-      cx.strokeStyle = "#fffbe6"; cx.lineWidth = 1.3; cx.beginPath(); cx.arc(-7, 0, 6, -.9, .9); cx.stroke(); cx.beginPath(); cx.arc(7, 0, 6, 2.24, 4.04); cx.stroke(); cx.restore(); continue;
+    cx.save(); cx.globalAlpha = Math.min(1, b.l / 45);
+    b.a += b.s * k;
+    if (b.ball) {
+      b.vy += .32 * k; b.x += b.vx * k; b.y += b.vy * k;
+      if (b.y > H - b.ball && b.vy > 0) { b.y = H - b.ball; b.vy *= -.74; b.vx *= .9; }
+      if ((b.x < b.ball && b.vx < 0) || (b.x > W - b.ball && b.vx > 0)) b.vx *= -.8;
+      cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(b.ball, b.ball);
+      cx.fillStyle = "#dbe64c"; cx.beginPath(); cx.arc(0, 0, 1, 0, 7); cx.fill(); cx.clip();
+      cx.fillStyle = "rgba(110,125,10,.25)"; cx.beginPath(); cx.arc(.35, .4, 1, 0, 7); cx.arc(-.1, -.1, .95, 0, 7, true); cx.fill("evenodd");
+      cx.strokeStyle = "#fffdf0"; cx.lineWidth = .16;
+      cx.beginPath(); cx.arc(-1.15, 0, .85, -1.2, 1.2); cx.stroke(); cx.beginPath(); cx.arc(1.15, 0, .85, 1.94, 4.34); cx.stroke();
+    } else {
+      const d = Math.pow(.965, k);
+      b.vx *= d; b.vy = b.vy * d + .115 * k; b.f += .07 * k;
+      b.x += (b.vx + Math.sin(b.f) * .9) * k; b.y += b.vy * k;
+      cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, Math.cos(b.f * 1.7));
+      cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
     }
-    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, Math.cos(b.a * 2));
-    cx.globalAlpha = Math.min(1, b.l / 40); cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+    cx.restore();
   }
   running = bits.length > 0;
   if (running) requestAnimationFrame(fall);
