@@ -266,7 +266,7 @@ form .btn{margin-top:10px}
   <section class="s night long" id="s-jury" data-n="Jurados">
     <div class="in">
       <h2>¿Te gusta opinar? Sé&nbsp;jurado</h2>
-      <p class="sub">Para los concursos y los premios de la noche. Si concursás en algo, no podés ser jurado de eso.</p>
+      <p class="sub" id="jury-d">Para los concursos y los premios de la noche. Si concursás en algo, no podés ser jurado de eso.</p>
       <div id="jury"></div>
     </div>
   </section>
@@ -332,7 +332,7 @@ const art = {
   baile: `<path class="g" d="M60 4v18"/><circle class="f" cx="60" cy="64" r="40"/><g class="l"><path d="M60 24v80M20 64h80M25 45h70M25 83h70M37 31h46M37 97h46"/><ellipse cx="60" cy="64" rx="16" ry="40"/><ellipse cx="60" cy="64" rx="30" ry="40"/></g><path class="h" d="M44 45h16v19H44zM60 64h16v19H60zM76 45h13l3 19H76zM30 64h14v19H33zM60 31h13l3 14H60z"/><path class="g" d="M12 22v14M5 29h14M108 92v14M101 99h14M106 18v10M101 23h10"/>`,
   canto: `<g transform="rotate(28 60 60)"><path class="f" d="M52 58h16l-3 52q-5 5-10 0z"/><rect class="h" x="48" y="52" width="24" height="8" rx="2"/><circle class="p" cx="60" cy="31" r="22"/><path d="M40 22h40M38 31h44M40 40h40M50 11v41M60 9v44M70 11v41"/></g><path class="g" d="M20 30v22M20 30l16-5v21"/><circle class="h" cx="15.500" cy="53" r="5"/><circle class="h" cx="31.500" cy="47" r="5"/><path class="g" d="M98 78v12M92 84h12M18 88v8M14 92h8"/>`,
   desafios: `<g transform="rotate(-20 60 104)"><rect class="p" x="34" y="22" width="52" height="76" rx="4"/><rect class="g" x="39" y="27" width="42" height="66" rx="2"/></g><g transform="rotate(20 60 104)"><rect class="p" x="34" y="22" width="52" height="76" rx="4"/><rect class="g" x="39" y="27" width="42" height="66" rx="2"/></g><rect class="f" x="34" y="18" width="52" height="80" rx="4"/><rect class="g" x="39" y="23" width="42" height="70" rx="2"/><path class="h" d="M60 38l5.900 12.900 14.100 1.700-10.400 9.600 2.700 13.900L60 69.200 47.700 76.100l2.700-13.900L40 52.600l14.100-1.700z"/>`,
-  brindis: `<path class="g" d="M46 30v10M60 26v14M74 30v10"/><path class="h" d="M46 19q5 6 0 10q-5-4 0-10zM60 14q5.500 7 0 11.500q-5.500-4.500 0-11.500zM74 19q5 6 0 10q-5-4 0-10z"/><rect class="f" x="38" y="40" width="44" height="24" rx="3"/><rect class="f" x="26" y="66" width="68" height="34" rx="3"/><path class="l" stroke-width="2" d="M38 48q5.500 9 11 0q5.500 9 11 0q5.500 9 11 0q5.500 9 11 0"/><path class="g" d="M26 76q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0" stroke-width="2.500" style="stroke:#c08f3e"/><path class="g" d="M16 104h88"/><path class="g" d="M14 34v12M8 40h12M106 30v12M100 36h12M12 72v8M8 76h8M108 70v8M104 74h8"/><circle class="h" cx="24" cy="54" r="2.500"/><circle class="h" cx="97" cy="54" r="2.500"/><circle class="h" cx="28" cy="20" r="2.500"/><circle class="h" cx="92" cy="17" r="2.500"/>`
+  brindis: `<path class="g" d="M46 30v10M60 26v14M74 30v10"/><path class="h" d="M46 19q5 6 0 10q-5-4 0-10zM60 14q5.500 7 0 11.500q-5.500-4.500 0-11.500zM74 19q5 6 0 10q-5-4 0-10z"/><rect class="f" x="38" y="40" width="44" height="24" rx="3"/><rect class="f" x="26" y="66" width="68" height="34" rx="3"/><path class="l" stroke-width="2" d="M38 48q5.500 9 11 0q5.500 9 11 0q5.500 9 11 0q5.500 9 11 0"/><path class="g" d="M26 76q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0q5.667 11 11.333 0" stroke-width="2.500" style="stroke:#c08f3e"/><path class="g" d="M16 104h88"/><!--brillos--><path class="g" d="M14 34v12M8 40h12M106 30v12M100 36h12M12 72v8M8 76h8M108 70v8M104 74h8"/><circle class="h" cx="24" cy="54" r="2.500"/><circle class="h" cx="97" cy="54" r="2.500"/><circle class="h" cx="28" cy="20" r="2.500"/><circle class="h" cx="92" cy="17" r="2.500"/>`
 };
 
 const acts = [
@@ -340,10 +340,30 @@ const acts = [
   {id:"canto", name:"Concurso de canto · Karaoke", k:"#17224a", d:"Agarrá el micrófono y cantá tu tema favorito, solo o a dúo. Hay jurado y premios."},
   {id:"desafios", name:"Desafíos de la fiesta", k:"#7a2044", d:"Te damos una tarjeta con 5 desafíos divertidos para cumplir durante la noche, con un compañero que saca las fotos."}
 ];
-// Pantalla de cierre de las actividades: no pregunta nada.
-const brindis = {id:"brindis", name:"¡Y a brindar por Sergio!", k:"#4d1128", d:"Compitas o no, la fiesta es para todos: vamos a comer, brindar, bailar y hacer barra a los demás.",
-  // Si no se anotó en ninguna actividad (ni "Tal vez"):
-  name0:"¡Te toca alentar!", d0:"No te anotaste en nada, así que contamos con vos para ser la mejor hinchada de la noche: a brindar, bailar y hacer barra a los demás."};
+// Pantalla de cierre de las actividades: no pregunta nada y cambia según lo que eligió cada uno.
+const brindis = {id:"brindis", k:"#4d1128"};
+const cierres = { // por actividades con "Me prendo"
+  "": ["¡Te toca alentar!", "No te anotaste en nada, así que contamos con vos para ser la mejor hinchada de la noche: a brindar, bailar y hacer barra a los demás."],
+  "baile": ["¡A sacarle brillo a la pista!", "Te anotaste en el concurso de baile: andá eligiendo pareja y practicando los pasos. Y después, ¡a brindar por Sergio!"],
+  "canto": ["¡Andá afinando la voz!", "Te anotaste en el concurso de canto: elegí bien tu tema, que el micrófono te espera. Y después, ¡a brindar por Sergio!"],
+  "desafios": ["¡Desafíos aceptados!", "Te espera una tarjeta con 5 desafíos y un compañero para las fotos. Y después, ¡a brindar por Sergio!"],
+  "baile,canto": ["¡Pista y micrófono!", "Te anotaste en baile y en canto: guardá aire para las dos cosas. Y después, ¡a brindar por Sergio!"],
+  "baile,desafios": ["¡A bailar y a cumplir!", "Te anotaste en baile y en los desafíos: elegí pareja y prepará la cámara. Y después, ¡a brindar por Sergio!"],
+  "canto,desafios": ["¡A cantar y a cumplir!", "Te anotaste en canto y en los desafíos: elegí tu tema y prepará la cámara. Y después, ¡a brindar por Sergio!"],
+  "baile,canto,desafios": ["¡Te anotaste en todo!", "Baile, canto y desafíos: vas a ser el alma de la fiesta. ¡Guardá energía para brindar por Sergio!"]
+};
+const corto = {baile:"el baile", canto:"el canto", desafios:"los desafíos"};
+const lista = ids => ids.map(i => corto[i]).join(", ").replace(/, ([^,]*)$/, " y $1");
+function cierre() {
+  const si = acts.map(a => a.id).filter(i => answer(i) === "si"), tal = acts.map(a => a.id).filter(i => answer(i) === "tal");
+  let [t, d] = cierres[si.join()];
+  if (!si.length && tal.length) [t, d] = ["¡Dale, animate!", `Pusiste "Tal vez" en ${lista(tal)}: ojalá te sumes. Igual, te esperamos para bailar, comer y ¡brindar por Sergio!`];
+  // Dibujo: la torta con lo que eligió arriba.
+  const ids = si.length ? si : tal, torta = art.brindis.split("<!--brillos-->")[0];
+  const pos = [[], [[27, -4, .56]], [[4, 0, .5], [56, 0, .5]], [[-2, 8, .4], [36, -4, .4], [74, 8, .4]]][ids.length];
+  const dib = ids.length ? ids.map((id, n) => `<g transform="translate(${pos[n][0]} ${pos[n][1]}) scale(${pos[n][2]})">${art[id]}</g>`).join("") + `<g transform="translate(24 50) scale(.6)">${torta}</g>` : art.brindis;
+  return {t, d, dib, clave: si.join() + "|" + tal.join()};
+}
 const opts = [["si","Me prendo"],["tal","Tal vez"],["no","Paso"]];
 // "contra": la actividad en la que no se puede concursar si se es jurado.
 const jury = [
@@ -369,7 +389,7 @@ $("s-jury").insertAdjacentHTML("beforebegin", acts.map(a => `
   </section>`).join("") + `
   <section class="s act lightnav" id="s-brindis" data-n="Brindis" style="--k:${brindis.k}">
     <div class="top">${draw(brindis)}</div>
-    <div class="in"><h2 id="br-t">${brindis.name}</h2><p id="br-d">${brindis.d}</p></div>
+    <div class="in"><h2 id="br-t"></h2><p id="br-d"></p></div>
   </section>`);
 
 const paddle = n => `<svg viewBox="0 0 66 80" aria-hidden="true"><path d="M30 50h6v28h-6z" fill="#c99c4d"/><circle cx="33" cy="30" r="29" fill="#f7eedd" stroke="#c99c4d" stroke-width="2"/><text x="33" y="41" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-size="32" font-weight="600" fill="#4d1128">${n}</text></svg>`;
@@ -392,10 +412,14 @@ function syncJury() {
     const clash = answer(j.contra) === "si", box = $(j.id);
     box.disabled = clash;
     if (clash) box.checked = false;
+    box.closest(".jbox").style.order = clash ? 1 : 0; // los que no puede elegir, al final
     $(j.id + "-w").hidden = !box.checked;
     $(j.id + "-n").hidden = !clash;
     $(j.id + "-n").textContent = `${j.contra === "desafios" ? "Ya te anotaste en los desafíos, y este jurado los valida" : "Ya te anotaste para concursar en " + j.contra}.`;
   });
+  $("jury-d").textContent = jury.every(j => $(j.id).disabled)
+    ? "Te anotaste en todo, así que esta vez te toca concursar y que te puntúen los demás."
+    : "Para los concursos y los premios de la noche. Si concursás en algo, no podés ser jurado de eso.";
 }
 
 document.querySelectorAll(".dust").forEach(d => d.innerHTML = Array.from({length:26}, (_, i) => {
@@ -474,9 +498,11 @@ function place() {
   const c = slides[at].classList;
   $("bars").style.color = c.contains("dark") ? "var(--wine)" : "var(--ivory)";
   $("nav").style.color = c.contains("lightnav") ? "var(--wine)" : "var(--gold2)";
-  const none = !acts.some(a => ["si", "tal"].includes(answer(a.id)));
-  $("br-t").textContent = none ? brindis.name0 : brindis.name;
-  $("br-d").textContent = none ? brindis.d0 : brindis.d;
+  const c1 = cierre(), svg = document.querySelector("#s-brindis .art");
+  if (svg.dataset.c !== c1.clave) {
+    svg.dataset.c = c1.clave; svg.innerHTML = c1.dib;
+    $("br-t").textContent = c1.t; $("br-d").textContent = c1.d;
+  }
   $("prev").disabled = at === 0;
   $("next").disabled = at === last;
   $("next").textContent = back ? "Al resumen →" : acts.some(a => slides[at].id === "s-" + a.id && !answer(a.id)) ? "Saltear →" : "Siguiente →";
