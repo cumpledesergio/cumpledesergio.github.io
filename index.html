@@ -164,10 +164,10 @@ h1{font-size:clamp(28px,min(10cqw,6cqh),46px)}
 /* 9 jurados */
 #s-jury h2{font-size:clamp(28px,min(9cqw,5.6cqh),42px)}
 #jury{display:grid;gap:10px;width:100%;text-align:left}
-.jbox>label{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:14px;align-items:center;padding:11px 14px;border:1px solid var(--gold);border-radius:4px;background:rgba(255,255,255,.04);cursor:pointer}
+.jbox>label{display:grid;grid-template-columns:50px minmax(0,1fr) 28px;gap:12px;align-items:center;padding:8px 14px 8px 11px;border:1px solid var(--gold);border-radius:4px;background:rgba(255,255,255,.04);cursor:pointer}
 .jbox>label:has(:checked){background:rgba(243,217,155,.16);box-shadow:inset 0 0 0 1px var(--gold2)}
 .jbox>label:has(:disabled){opacity:.6;cursor:not-allowed}
-.jbox svg{width:44px;height:54px}
+.jbox svg{width:50px;height:64px}
 .jbox b{display:block;font:500 22px/1.1 var(--disp)}
 .jbox small{display:block;margin-top:3px;font-size:15px;line-height:1.25;color:var(--soft)}
 .jbox input{appearance:none;width:28px;height:28px;margin:0;border:1.5px solid var(--gold2);border-radius:3px;display:grid;place-content:center;cursor:inherit}
@@ -392,7 +392,9 @@ $("s-jury").insertAdjacentHTML("beforebegin", acts.map(a => `
     <div class="in"><h2 id="br-t"></h2><p id="br-d"></p></div>
   </section>`);
 
-const paddle = n => `<svg viewBox="0 0 66 80" aria-hidden="true"><path d="M30 50h6v28h-6z" fill="#c99c4d"/><circle cx="33" cy="30" r="29" fill="#f7eedd" stroke="#c99c4d" stroke-width="2"/><text x="33" y="41" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-size="32" font-weight="600" fill="#4d1128">${n}</text></svg>`;
+// Guiño: la paleta de puntaje es una pala de pádel.
+const huecos = [[33,9.5],[24,11.500],[42,11.500],[16.500,17],[49.500,17],[17,43],[49,43],[25,46.500],[41,46.500],[33,47.500]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.700"/>`).join("");
+const paddle = n => `<svg viewBox="0 0 66 84" aria-hidden="true"><path d="M33 2C51 2 62 14 62 29c0 13-9 21-20 26l-3.500 7h-11L24 55C13 50 4 42 4 29 4 14 15 2 33 2z" fill="#f7eedd" stroke="#c99c4d" stroke-width="2.500"/><path d="M29.500 53.500h7L33 60z" fill="#141c3c" stroke="#c99c4d"/><g fill="#c99c4d">${huecos}</g><path d="M28.500 62h9v17a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z" fill="#c99c4d"/><path d="M28.500 68l9-3M28.500 73l9-3M28.500 78l9-3" stroke="#80591a" stroke-width="1.300"/><text x="33" y="38" text-anchor="middle" font-family="Bodoni Moda,Didot,Georgia,serif" font-size="26" font-weight="600" fill="#4d1128">${n}</text></svg>`;
 $("jury").innerHTML = jury.map((j, i) => `
   <div class="jbox">
     <p class="note" id="${j.id}-n" hidden></p>
@@ -438,7 +440,7 @@ function burst(x, y, n = 110) {
   const tones = ["#f8e6b4", "#d3a550", "#fff3cd", "#b98635", "#a52c55"];
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 10;
-    bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: 4 + Math.random() * 6, h: 7 + Math.random() * 8, a, s: .05 + Math.random() * .2, c: tones[i % 5], l: 130 + Math.random() * 60});
+    bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, w: 4 + Math.random() * 6, h: 7 + Math.random() * 8, a, s: .05 + Math.random() * .2, c: tones[i % 5], ball: i % 40 === 7, l: 130 + Math.random() * 60});
   }
   if (!running) { running = true; requestAnimationFrame(fall); }
 }
@@ -447,6 +449,11 @@ function fall() {
   bits = bits.filter(b => b.l-- > 0 && b.y < innerHeight + 20);
   for (const b of bits) {
     b.vx *= .97; b.vy = b.vy * .97 + .17; b.x += b.vx; b.y += b.vy; b.a += b.s;
+    if (b.ball) { // otro guiño: cada tanto cae una pelotita de pádel
+      cx.save(); cx.globalAlpha = Math.min(1, b.l / 40); cx.translate(b.x, b.y); cx.rotate(b.a);
+      cx.fillStyle = "#d9e25a"; cx.beginPath(); cx.arc(0, 0, 6.5, 0, 7); cx.fill();
+      cx.strokeStyle = "#fffbe6"; cx.lineWidth = 1.3; cx.beginPath(); cx.arc(-7, 0, 6, -.9, .9); cx.stroke(); cx.beginPath(); cx.arc(7, 0, 6, 2.24, 4.04); cx.stroke(); cx.restore(); continue;
+    }
     cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, Math.cos(b.a * 2));
     cx.globalAlpha = Math.min(1, b.l / 40); cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
   }
