@@ -190,6 +190,7 @@ form>label,.ask{font-weight:500;margin-top:6px}
 form .btn{margin-top:10px}
 
 /* 11 resumen */
+.oro{margin-top:-6px;font:italic 500 23px/1.2 var(--disp);color:var(--gold2)}
 #sum{list-style:none;margin:0;padding:0;width:100%;border-top:1px solid rgba(201,156,77,.5)}
 #sum button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid rgba(201,156,77,.5);background:none;text-align:left;font-size:17px;line-height:1.2}
 #sum b{font-weight:600;color:var(--gold2);text-align:right}
@@ -293,6 +294,7 @@ form .btn{margin-top:10px}
   <section class="s wine long" id="s-end" data-n="Resumen">
     <div class="in">
       <h2 id="end-t">Te esperamos</h2>
+      <p class="oro" id="end-oro" hidden>Punto de oro: ¡no faltes!</p>
       <p class="sub" id="end-sub">Sábado 16 de enero, 21:30 hs, Quinta La Casona. Tocá lo que quieras cambiar.</p>
       <p class="ok" id="ok" role="status" hidden></p>
       <ul id="sum"></ul>
@@ -653,6 +655,7 @@ function summary() {
   $("fix").hidden = !miss;
   $("send").hidden = !!miss || !PLANILLA || saved;
   $("send").textContent = store.sent ? "Enviar los cambios" : "Enviar mi respuesta";
+  $("end-oro").hidden = asist !== "Sí, voy";
   $("go").hidden = !!miss || (!!PLANILLA && !failed);
   $("other").hidden = !saved;
   $("ok").hidden = !saved && !failed;
